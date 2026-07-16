@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections.Generic;
 
 public class ZombieStateMachine : StateMachine
 {
@@ -24,6 +25,7 @@ public class ZombieStateMachine : StateMachine
     public bool isAlive { get => health > 0; }
     private int maxZombies = 25;
     private bool playerIsBeingAttacked = false;
+    private List<ZombieStateMachine> zombieStateMachines = new();
     void Start()
     {
         // Get the player and all necessary components
@@ -33,6 +35,17 @@ public class ZombieStateMachine : StateMachine
 
         // Set the wander state as our beginning state
         SetCurrentState(new Wander(this));
+
+        // Find all zombies
+        var zombies = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
+
+        // Only check a set maximum number of zombies to improve performance if there are too many zombies
+        // For example, if there are 1000 zombies, we will only check 25 of them
+        // Use MaxZombies or length of list whichever is shorter
+        for (int i = 0; i < Mathf.Min(maxZombies, zombies.Length) ; i++)
+        {
+            zombieStateMachines.Add(zombies[i]);
+        }
     }
 
     public void FixedUpdate()
@@ -142,18 +155,22 @@ public class ZombieStateMachine : StateMachine
     private bool PlayerIsNotBeingAttacked()
     {
         // Check if the player is being attacked
-        // Only check a set maximum number of zombies to improve performance if there are too many zombies
-        // For example, if there are 1000 zombies, we will only check 25 of them
-        for (int i = 0; i < maxZombies; i++)
+        // If any zombie is attacking return false, else true
+        
+        foreach(var zombie in zombieStateMachines)
         {
-            // Check if there is another zombie in the attack state
-            var zombies = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
-            foreach(var zombie in zombies)
-            {
-                // If so, return false (the player is being attacked)
-                if (zombie.currentState.GetType() == typeof(Attack)) return false;
-            }
+            if (zombie.currentState.GetType() == typeof(Attack)) return false;
         }
+        // for (int i = 0; i < maxZombies; i++)
+        // {
+        //     // Check if there is another zombie in the attack state
+        //      var zombies = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
+        //     foreach(var zombie in zombies)
+        //     {
+        //         // If so, return false (the player is being attacked)
+        //         if (zombie.currentState.GetType() == typeof(Attack)) return false;
+        //     }
+        // }
 
         // Return true if we did not find a zombie that was attacking the player
         return true;

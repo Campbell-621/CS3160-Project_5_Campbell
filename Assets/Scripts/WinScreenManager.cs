@@ -39,12 +39,14 @@ public class WinScreenManager : MonoBehaviour
         // Set the bool to track that the game was won
         // Then load the win screen
         gameIsWon = true;
-        LoadWinScreen();
+        // LoadWinScreen();
+        // Update() will load win screen
     }
 
     public void LoadWinScreen()
     {
         // Load the win screen, this is only supposed to happen once
+        gameIsWon = false;
         SceneManager.LoadScene("Project 5 - Win Screen");
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class Player : MonoBehaviour
 {
@@ -41,6 +42,15 @@ public class Player : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
         rigidBody = GetComponent<Rigidbody>();
         capsuleCollider = GetComponent<CapsuleCollider>();
+
+        // Find every zombie on map one time 
+        var zombie = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
+
+        //  Use maxZombies or length of list, whichever is less 
+        for (int i = 0; i < Mathf.Min(maxZombies, zombie.Length) ; i++)
+        {
+            zombieStateMachines.Add(zombie[i]);
+        }
 
     }
 
@@ -255,12 +265,12 @@ public class Player : MonoBehaviour
         // Get each zombie in the scene that is currently alive
         // Only check a set maximum number of zombies to improve performance if there are too many zombies
         // For example, if there are 1000 zombies, we will only check 25 of them
-        for (int i = 0; i < maxZombies; i++)
-        {
-            // Get the zombie and add it to the list
-            var zombie = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
-            zombieStateMachines.AddRange(zombie);
-        }
+        // for (int i = 0; i < maxZombies; i++)
+        // {
+        //     // Get the zombie and add it to the list
+        //     var zombie = FindObjectsByType<ZombieStateMachine>(FindObjectsSortMode.None);
+        //     zombieStateMachines.AddRange(zombie);
+        // }
 
         // Check to see if there are any living zombies
         var allZombiesDead = true;
